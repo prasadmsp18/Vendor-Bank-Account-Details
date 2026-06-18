@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GAP Vendor Bank account information</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EAEEF2; --surface:#FFFFFF; --surface-2:#F5F7FA;
+    --ink:#16202E; --muted:#5C6B7E; --line:#D6DEE7;
+    --accent:#0E6E66; --accent-dk:#0A554E; --accent-soft:#E2F0EE;
+    --active:#1F8A52; --active-soft:#E3F3EA;
+    --inactive:#7C8AA0; --inactive-soft:#ECEFF3;
+    --danger:#B4452F; --danger-soft:#F7E7E3; --warn:#B5841F;
+    --intl:#2D4A8A; --intl-soft:#E6ECF8;
+    --display:"Space Grotesk",system-ui,sans-serif;
+    --body:"Inter",system-ui,sans-serif;
+    --mono:"JetBrains Mono",ui-monospace,"Courier New",monospace;
+    --r:10px; --shadow:0 1px 2px rgba(22,32,46,.06),0 8px 24px rgba(22,32,46,.06);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:14px;line-height:1.5}
+  .wrap{max-width:1180px;margin:0 auto;padding:28px 22px 80px}
+
+  header.app{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+  .brand h1{font-family:var(--display);font-size:25px;font-weight:700;letter-spacing:-.4px;margin:0}
+  .brand p{margin:4px 0 0;color:var(--muted);font-size:13px}
+  .mark{display:inline-flex;align-items:center;gap:9px}
+  .mark .glyph{width:36px;height:34px;border-radius:9px;background:var(--accent);color:#fff;font-family:var(--display);font-weight:700;display:grid;place-items:center;font-size:12px;letter-spacing:-.3px}
+  .storenote{font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:8px 12px;border-radius:var(--r);max-width:300px}
+  .storenote b{color:var(--ink)}
+
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:22px}
+  .card-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .card-head h2{font-family:var(--display);font-size:16px;font-weight:600;margin:0}
+  .card-head .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .card-body{padding:22px}
+
+  fieldset{border:0;margin:0 0 22px;padding:0}
+  fieldset:last-of-type{margin-bottom:0}
+  legend{font-family:var(--display);font-size:11px;font-weight:600;letter-spacing:1.4px;text-transform:uppercase;color:var(--accent);padding:0 0 12px;border-bottom:1px solid var(--line);width:100%;margin-bottom:16px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px 18px}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field.col2{grid-column:span 2}.field.col4{grid-column:span 4}
+  label{font-size:12.5px;font-weight:600;color:var(--ink)}
+  label .req{color:var(--danger);margin-left:2px}
+  label .hint{display:block;font-weight:400;color:var(--muted);font-size:11px;margin-top:1px}
+  input,select{font-family:var(--body);font-size:14px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:9px 11px;width:100%;transition:border-color .12s,box-shadow .12s,background .12s}
+  input:focus,select:focus{outline:none;border-color:var(--accent);background:#fff;box-shadow:0 0 0 3px var(--accent-soft)}
+  input.mono{font-family:var(--mono);letter-spacing:.4px}
+  input::placeholder{color:#9AA6B5}
+  input[readonly]{background:var(--inactive-soft);color:var(--muted)}
+  select{appearance:none;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'><path d='M2 4l4 4 4-4' stroke='%235C6B7E' stroke-width='1.6' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>");background-repeat:no-repeat;background-position:right 11px center;padding-right:30px;cursor:pointer}
+  .field.invalid input,.field.invalid select{border-color:var(--danger);background:var(--danger-soft)}
+  #vendorForm select{text-transform:uppercase}
+  .err{color:var(--danger);font-size:11px;display:none}
+  .field.invalid .err{display:block}
+
+  #bankSection.hidden{display:none}
+  .billpay-msg{display:none;background:var(--surface-2);border:1px dashed var(--line);border-radius:var(--r);padding:14px 16px;color:var(--muted);font-size:13px}
+  .billpay-msg.show{display:block}
+  .billpay-msg b{color:var(--ink)}
+
+  .drop{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:var(--surface-2);border:1px dashed var(--line);border-radius:var(--r);padding:14px 16px}
+  .drop .info{flex:1;min-width:180px}
+  .drop .info .t{font-weight:600;font-size:13px}
+  .drop .info .d{color:var(--muted);font-size:12px;margin-top:2px}
+  .thumb{width:62px;height:62px;border-radius:8px;object-fit:cover;border:1px solid var(--line);display:none}
+  .thumb.show{display:block}
+  input[type=file]{display:none}
+
+  .btn{font-family:var(--body);font-weight:600;font-size:13.5px;border:1px solid transparent;border-radius:var(--r);padding:10px 18px;cursor:pointer;transition:filter .12s,background .12s,border-color .12s;white-space:nowrap}
+  .btn:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-soft)}
+  .btn-primary{background:var(--accent);color:#fff}
+  .btn-primary:hover{filter:brightness(1.07)}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{background:var(--surface-2)}
+  .btn-sm{padding:6px 12px;font-size:12.5px}
+  .form-actions{display:flex;gap:12px;align-items:center;margin-top:24px;padding-top:20px;border-top:1px solid var(--line)}
+  .lock-hint{margin-right:auto;color:var(--muted);font-size:12px}
+
+  .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .search{position:relative;flex:1;min-width:220px}
+  .search input{padding-left:34px}
+  .search>svg{position:absolute;left:11px;top:18px;pointer-events:none}
+  .search-drop{position:absolute;top:calc(100% + 6px);left:0;right:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);z-index:30;max-height:320px;overflow:auto;display:none}
+  .search-drop.show{display:block}
+  .sd-item{display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;border-bottom:1px solid var(--line)}
+  .sd-item:last-child{border-bottom:0}
+  .sd-item:hover{background:var(--surface-2)}
+  .sd-item .nm{font-weight:600}
+  .sd-item .meta{color:var(--muted);font-size:12px;margin-left:auto;text-align:right;white-space:nowrap}
+  .sd-empty{padding:14px;color:var(--muted);text-align:center;font-size:13px}
+  .seg{display:inline-flex;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .seg button{border:0;background:transparent;font-family:var(--body);font-weight:600;font-size:12.5px;color:var(--muted);padding:8px 14px;cursor:pointer}
+  .seg button.on{background:var(--accent);color:#fff}
+
+  .table-scroll{overflow-x:auto}
+  table.reg{width:100%;border-collapse:collapse;font-size:13px;min-width:920px}
+  table.reg thead th{text-align:left;font-family:var(--display);font-size:11px;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);font-weight:600;padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--surface-2)}
+  table.reg tbody td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  table.reg tbody tr:last-child td{border-bottom:0}
+  table.reg tbody tr.inactive{background:repeating-linear-gradient(45deg,transparent,transparent 9px,rgba(124,138,160,.045) 9px,rgba(124,138,160,.045) 18px)}
+  table.reg tbody tr.inactive td:not(.actions-cell){opacity:.62}
+  .v-name{font-weight:600}.v-sub{color:var(--muted);font-size:11.5px}
+  .mono-cell{font-family:var(--mono);font-size:12.5px;letter-spacing:.3px}
+  .pill{display:inline-block;font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;white-space:nowrap}
+  .pill.ach{background:var(--accent-soft);color:var(--accent-dk)}
+  .pill.wire{background:var(--intl-soft);color:var(--intl)}
+  .pill.intl{background:#FBEFD9;color:#8A5A12}
+  .pill.bill{background:#F3EAF7;color:#6B3A86}
+  .status{display:inline-flex;align-items:center;gap:6px;font-weight:600;font-size:12px}
+  .status .dot{width:8px;height:8px;border-radius:99px}
+  .status.active{color:var(--active)}.status.active .dot{background:var(--active)}
+  .status.inactive{color:var(--inactive)}.status.inactive .dot{background:var(--inactive)}
+  .att-link{color:var(--accent);font-weight:600;cursor:pointer;text-decoration:none}
+  .att-link:hover{text-decoration:underline}
+  .att-none{color:#AAB4C0}
+  .actions-cell{white-space:nowrap;text-align:right}
+  .row-btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:5px 10px;font-size:12px;font-weight:600;cursor:pointer;color:var(--ink);margin-left:6px;transition:background .12s,border-color .12s,color .12s}
+  .row-btn:hover{background:var(--surface-2)}
+  .row-btn.bank:hover{border-color:var(--intl);color:var(--intl)}
+  .row-btn.deact:hover{border-color:var(--warn);color:var(--warn)}
+  .row-btn.react:hover{border-color:var(--active);color:var(--active)}
+  .row-btn.del:hover{border-color:var(--danger);color:var(--danger)}
+  .empty{padding:46px 20px;text-align:center;color:var(--muted)}
+  .empty .big{font-family:var(--display);font-weight:600;color:var(--ink);font-size:15px;margin-bottom:4px}
+
+  .overlay{position:fixed;inset:0;background:rgba(22,32,46,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+  .overlay.show{display:flex}
+  .modal{background:#fff;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.3);max-width:380px;width:100%;padding:26px;max-height:92vh;overflow:auto}
+  .modal.img{max-width:680px;padding:0}
+  .modal.detail{max-width:640px;padding:0}
+  .modal h3{font-family:var(--display);font-size:17px;margin:0 0 6px}
+  .modal p{color:var(--muted);font-size:13px;margin:0 0 18px}
+  .modal .mvendor{color:var(--ink);font-weight:600}
+  .modal .err-line{color:var(--danger);font-size:12.5px;font-weight:600;min-height:16px;margin-top:8px}
+  .modal-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+  .modal label{display:block;margin-bottom:5px}
+  .stack{display:flex;flex-direction:column;gap:13px}
+  .modal img.viewer{width:100%;display:block;max-height:74vh;object-fit:contain;background:#11161c}
+  .modal .img-bar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+  .modal .img-bar .name{font-weight:600;font-size:13px}
+
+  .detail-head{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:flex-start;gap:12px;justify-content:space-between}
+  .detail-head .dt-name{font-family:var(--display);font-size:18px;font-weight:600}
+  .detail-head .dt-sub{color:var(--muted);font-size:12.5px;margin-top:4px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+  .detail-body{padding:18px 22px;max-height:62vh;overflow:auto}
+  .lock-note{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r);padding:9px 12px;font-size:12px;color:var(--muted);margin-bottom:16px}
+  .lock-note b{color:var(--ink)}
+  .detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 22px}
+  .dt-field .k{font-size:11px;letter-spacing:.5px;text-transform:uppercase;color:var(--muted);font-weight:600}
+  .dt-field .val{font-size:13.5px;margin-top:2px}
+  .dt-field .val.mono{font-family:var(--mono)}
+  .dt-field.full{grid-column:span 2}
+  .detail-foot{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+  .dt-thumb{width:120px;height:84px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:pointer}
+  .hist{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}
+  .hist th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px;padding:6px 8px;border-bottom:1px solid var(--line)}
+  .hist td{padding:7px 8px;border-bottom:1px solid var(--line)}
+  .hist tr:last-child td{border-bottom:0}
+  .hist .d{font-family:var(--mono)}
+  .hist .cur{color:var(--active);font-weight:600;font-size:10.5px;margin-left:6px}
+
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:var(--r);font-size:13px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:60;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .toast.ok{background:var(--active)}.toast.bad{background:var(--danger)}
+  .prep-top{text-align:right;color:var(--muted);font-size:10px;letter-spacing:.3px;margin-bottom:4px}
+  .sheet-foot{text-align:right;color:var(--muted);font-size:10px;letter-spacing:.3px;margin-top:10px}
+  #printArea{display:none}
+  @media print{
+    .wrap,.overlay,.toast{display:none!important}
+    #printArea{display:block;padding:8px 14px;color:#000;font-family:var(--body)}
+    #printArea h2{font-family:var(--display);margin:0 0 2px;font-size:18px}
+    #printArea h3{font-size:13px;margin:16px 0 4px}
+    #printArea .pr-sub{color:#444;font-size:12px;margin-bottom:14px}
+    #printArea table{width:100%;border-collapse:collapse;font-size:11.5px;margin:6px 0}
+    #printArea th,#printArea td{border:1px solid #bbb;padding:5px 7px;text-align:left}
+    #printArea .pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px 22px;font-size:12px}
+    #printArea .pr-grid .k{color:#555;font-weight:600;font-size:9.5px;text-transform:uppercase;letter-spacing:.4px}
+    #printArea .pr-foot{margin-top:20px;font-size:11px;color:#444;display:flex;justify-content:space-between;border-top:1px solid #ccc;padding-top:8px}
+  }
+  .pv-row{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid var(--line)}
+  .pv-row:last-child{border-bottom:0}
+  .pv-row .k{color:var(--muted);font-size:12px;font-weight:600}
+  .pv-row .v{font-weight:600;text-align:right}
+  .pv-row .v.mono{font-family:var(--mono)}
+
+  @media(max-width:860px){.grid{grid-template-columns:repeat(2,1fr)}.field.col2{grid-column:span 2}.field.col4{grid-column:span 2}.detail-grid{grid-template-columns:1fr}.dt-field.full{grid-column:span 1}}
+  @media(max-width:540px){.grid{grid-template-columns:1fr}.field.col2,.field.col4{grid-column:span 1}.card-body{padding:18px 16px}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="prep-top">Prepared by MSP</div>
+
+  <header class="app">
+    <div class="mark">
+      <span class="glyph">GAP</span>
+      <div class="brand">
+        <h1>GAP Vendor Bank account information</h1>
+        <p>ACH · Wire · International · Bill Pay</p>
+      </div>
+    </div>
+    <div class="storenote">Records are saved in <b>this browser</b> on your computer. Open the file locally to keep data between sessions.</div>
+  </header>
+
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2>Add a vendor</h2>
+        <div class="sub">Required fields are marked <span style="color:var(--danger)">*</span>. After saving, a vendor is locked — only bank details can be changed afterward.</div>
+      </div>
+    </div>
+    <div class="card-body">
+      <form id="vendorForm" novalidate>
+
+        <fieldset>
+          <legend>Identification</legend>
+          <div class="grid">
+            <div class="field col2" data-name="childId">
+              <label>Child ID <span class="req">*</span></label>
+              <input type="text" name="childId" class="mono" inputmode="numeric" placeholder="e.g. 123456" autocomplete="off">
+              <span class="err">Required</span>
+            </div>
+            <div class="field col2" data-name="vendorName">
+              <label>Name of the vendor <span class="req">*</span></label>
+              <input type="text" name="vendorName" placeholder="Vendor display name" autocomplete="off">
+              <span class="err">Required</span>
+            </div>
+            <div class="field col2" data-name="mode">
+              <label>Mode of Payment <span class="req">*</span></label>
+              <select name="mode" id="mode">
+                <option value="">Select…</option>
+                <option value="ACH">ACH</option>
+                <option value="Wire">Wire transfer</option>
+                <option value="International Payment">International Payment</option>
+                <option value="Bill Pay">Bill Pay</option>
+              </select>
+              <span class="err">Required</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Business address</legend>
+          <div class="grid">
+            <div class="field col2" data-name="legalName">
+              <label>Business / Legal Name <span class="req">*</span></label>
+              <input type="text" name="legalName" placeholder="Registered legal entity name" autocomplete="off">
+              <span class="err">Required</span>
+            </div>
+            <div class="field col2" data-name="street">
+              <label>Street Address</label>
+              <input type="text" name="street" placeholder="Street, suite / unit" autocomplete="off">
+            </div>
+            <div class="field" data-name="city">
+              <label>City</label>
+              <input type="text" name="city" autocomplete="off">
+            </div>
+            <div class="field" data-name="state">
+              <label id="stateLabel">State</label>
+              <input type="text" name="stateText" id="stateText" placeholder="Full state name" autocomplete="off">
+              <select id="provinceSelect" style="display:none">
+                <option value="">Select province…</option>
+                <option value="Alberta" data-code="AB">Alberta</option>
+                <option value="British Columbia" data-code="BC">British Columbia</option>
+                <option value="Manitoba" data-code="MB">Manitoba</option>
+                <option value="New Brunswick" data-code="NB">New Brunswick</option>
+                <option value="Newfoundland and Labrador" data-code="NL">Newfoundland and Labrador</option>
+                <option value="Nova Scotia" data-code="NS">Nova Scotia</option>
+                <option value="Northwest Territories" data-code="NT">Northwest Territories</option>
+                <option value="Nunavut" data-code="NU">Nunavut</option>
+                <option value="Ontario" data-code="ON">Ontario</option>
+                <option value="Prince Edward Island" data-code="PE">Prince Edward Island</option>
+                <option value="Quebec" data-code="QC">Quebec</option>
+                <option value="Saskatchewan" data-code="SK">Saskatchewan</option>
+                <option value="Yukon" data-code="YT">Yukon</option>
+              </select>
+            </div>
+            <div class="field" data-name="stateCode">
+              <label id="stateCodeLabel">State code</label>
+              <input type="text" name="stateCode" id="stateCode" placeholder="e.g. CA" maxlength="3" autocomplete="off" style="text-transform:uppercase">
+            </div>
+            <div class="field" data-name="zip">
+              <label id="zipLabel">ZIP Code <label class="hint" id="zipHint">Text — leading zeros preserved</label></label>
+              <input type="text" name="zip" id="zip" class="mono" inputmode="numeric" placeholder="e.g. 01234" autocomplete="off">
+            </div>
+            <div class="field col2" data-name="country">
+              <label>Country</label>
+              <input type="text" name="countryText" id="countryText" value="United States" autocomplete="off">
+              <select id="countrySelect" style="display:none">
+                <option value="Canada">Canada</option>
+                <option value="United States">United States</option>
+                <option value="United Kingdom">United Kingdom</option>
+                <option value="Australia">Australia</option>
+                <option value="Mexico">Mexico</option>
+                <option value="India">India</option>
+              </select>
+            </div>
+            <div class="field col2" data-name="phone">
+              <label>Phone Number</label>
+              <input type="text" name="phone" inputmode="tel" placeholder="e.g. (404) 555-0148" autocomplete="off">
+            </div>
+          </div>
+        </fieldset>
+
+        <div class="billpay-msg" id="billpayMsg">
+          <b>Bill Pay selected.</b> Bank name, transit code and account number are not collected for Bill Pay vendors and are left blank.
+        </div>
+
+        <fieldset id="bankSection">
+          <legend>Banking details</legend>
+          <div class="grid">
+            <div class="field col2" data-name="bankName">
+              <label>Bank Name</label>
+              <input type="text" name="bankName" placeholder="Receiving bank" autocomplete="off">
+            </div>
+            <div class="field" data-name="transit">
+              <label id="transitLabel">Routing Number <label class="hint">Text — leading zeros kept</label></label>
+              <input type="text" name="transit" id="transit" class="mono" inputmode="numeric" placeholder="Transit / routing digits" autocomplete="off">
+              <span class="err">Required for ACH / Wire / International</span>
+            </div>
+            <div class="field" data-name="account">
+              <label>Account No <label class="hint">Text — leading zeros kept</label></label>
+              <input type="text" name="account" class="mono" inputmode="numeric" placeholder="Account number" autocomplete="off">
+              <span class="err">Required for ACH / Wire / International</span>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Attachment</legend>
+          <div class="drop">
+            <img id="thumb" class="thumb" alt="attachment preview">
+            <div class="info">
+              <div class="t">Check or ACH information (.jpg)</div>
+              <div class="d" id="fileName">No file chosen — upload a voided check or ACH letter image.</div>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" id="chooseBtn">Choose .jpg</button>
+            <button type="button" class="btn btn-ghost btn-sm" id="removeFileBtn" style="display:none">Remove</button>
+            <input type="file" id="fileInput" accept=".jpg,.jpeg,image/jpeg">
+          </div>
+        </fieldset>
+
+        <div class="form-actions">
+          <span class="lock-hint">Saving locks the record. Bank details can still be changed (with a dated entry).</span>
+          <button type="submit" class="btn btn-primary" id="saveBtn">Save &amp; lock vendor</button>
+          <button type="button" class="btn btn-ghost" id="clearBtn">Clear form</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-head">
+      <div><h2>Vendor sheet</h2><div class="sub" id="countSub">No vendors yet</div></div>
+      <div class="toolbar">
+        <div class="search">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="7" cy="7" r="5" stroke="#5C6B7E" stroke-width="1.6"/><path d="M11 11l3 3" stroke="#5C6B7E" stroke-width="1.6" stroke-linecap="round"/></svg>
+          <input type="text" id="searchBox" placeholder="Search by vendor name or Child ID…" autocomplete="off">
+          <div class="search-drop" id="searchDrop"></div>
+        </div>
+        <div class="seg" id="statusSeg">
+          <button data-f="all" class="on">All</button>
+          <button data-f="active">Active</button>
+          <button data-f="inactive">Inactive</button>
+        </div>
+        <button class="btn btn-ghost btn-sm" id="exportBtn">Export CSV</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table class="reg">
+        <thead>
+          <tr>
+            <th>Vendor / Child ID</th><th>Mode</th><th>Legal name</th>
+            <th>Location</th><th>Bank</th><th>Routing/Transit · Account</th><th>Attachment</th><th>Status</th><th></th>
+          </tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="emptyState">
+      <div class="big">No vendors to show</div>
+      <div>Add a vendor above, or adjust your search and filters.</div>
+    </div>
+  </section>
+
+  <div class="sheet-foot">Controlled by Prasad</div>
+</div>
+
+<div class="overlay" id="pwOverlay">
+  <div class="modal">
+    <h3>Reactivate vendor</h3>
+    <p>Enter the password to set <span class="mvendor" id="pwVendorName">this vendor</span> back to <b>Active</b>.</p>
+    <input type="password" id="pwInput" placeholder="Password" autocomplete="off">
+    <div class="err-line" id="pwErr"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="pwCancel">Cancel</button>
+      <button class="btn btn-primary" id="pwConfirm">Reactivate</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="dupOverlay">
+  <div class="modal">
+    <h3>Child ID already exists</h3>
+    <p id="dupMsg">This Child ID is already on record.</p>
+    <p style="margin:0 0 4px">Add one more bank account for this vendor? The current record will be set to <b>inactive</b> and you can enter the new bank details.</p>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="dupCancel">No, cancel</button>
+      <button class="btn btn-primary" id="dupConfirm">Yes, add bank account</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="editPwOverlay">
+  <div class="modal">
+    <h3>Edit locked vendor</h3>
+    <p>Enter the admin password to edit <span class="mvendor" id="editPwVendor">this vendor</span>.</p>
+    <input type="password" id="editPwInput" placeholder="Admin password" autocomplete="off">
+    <div class="err-line" id="editPwErr"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="editPwCancel">Cancel</button>
+      <button class="btn btn-primary" id="editPwConfirm">Unlock &amp; edit</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="previewOverlay">
+  <div class="modal">
+    <h3>Confirm before saving</h3>
+    <p>Review these details. Saving will lock the vendor.</p>
+    <div class="pv-body" id="pvBody"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="pvBack">Back</button>
+      <button class="btn btn-primary" id="pvConfirm">Confirm &amp; save</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="bankOverlay">
+  <div class="modal">
+    <h3>Change bank details</h3>
+    <p>New bank record for <span class="mvendor" id="bkVendor">vendor</span>. The previous details stay in the history with their date.</p>
+    <div class="stack">
+      <div><label>Effective date</label><input type="date" id="bkDate"></div>
+      <div><label>Bank Name</label><input type="text" id="bkBank" placeholder="Receiving bank"></div>
+      <div><label id="bkTransitLabel">Routing Number</label><input type="text" id="bkTransit" class="mono" inputmode="numeric" placeholder="Routing / transit digits"></div>
+      <div><label>Account No</label><input type="text" id="bkAccount" class="mono" inputmode="numeric" placeholder="Account number"></div>
+      <div><label>Note (optional)</label><input type="text" id="bkNote" placeholder="Reason / reference"></div>
+    </div>
+    <div class="err-line" id="bkErr"></div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="bkCancel">Cancel</button>
+      <button class="btn btn-primary" id="bkSave">Save change</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="detailOverlay">
+  <div class="modal detail">
+    <div class="detail-head">
+      <div>
+        <div class="dt-name" id="dtName">Vendor</div>
+        <div class="dt-sub" id="dtSub"></div>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="dtClose">Close</button>
+    </div>
+    <div class="detail-body">
+      <div class="lock-note"><b>Record locked.</b> Vendor details can't be edited. Use <b>Change bank</b> to record new bank details with a date.</div>
+      <div class="detail-grid" id="dtGrid"></div>
+    </div>
+    <div class="detail-foot" id="dtFoot"></div>
+  </div>
+</div>
+
+<div class="overlay" id="imgOverlay">
+  <div class="modal img">
+    <div class="img-bar"><span class="name" id="imgName">Attachment</span><button class="btn btn-ghost btn-sm" id="imgClose">Close</button></div>
+    <img class="viewer" id="imgViewer" alt="vendor attachment">
+  </div>
+</div>
+
+<div id="printArea"></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var REACTIVATE_PW="03075", EDIT_PW="Strong#1820", KEY="vpr_vendors_v2";
+  var store={data:[],
+    load:function(){try{var r=localStorage.getItem(KEY);this.data=r?JSON.parse(r):[];}catch(e){this.data=this.data||[];}},
+    save:function(){try{localStorage.setItem(KEY,JSON.stringify(this.data));}catch(e){}}};
+  store.load();
+  (function(){var ch=false;store.data.forEach(function(v){['vendorName','legalName','street','city','state','stateCode','country','zip','bankName','phone'].forEach(function(k){if(typeof v[k]==='string'){var u=v[k].toUpperCase();if(u!==v[k]){v[k]=u;ch=true;}}});if(v.bankHistory)v.bankHistory.forEach(function(e){['bankName','note'].forEach(function(k){if(typeof e[k]==='string'){var u=e[k].toUpperCase();if(u!==e[k]){e[k]=u;ch=true;}}});});});if(ch)store.save();})();
+
+  var $=function(id){return document.getElementById(id);};
+  var form=$('vendorForm'), modeSel=$('mode'), bankSection=$('bankSection'), billpayMsg=$('billpayMsg');
+  var countryText=$('countryText'), countrySelect=$('countrySelect');
+  var stateText=$('stateText'), provinceSelect=$('provinceSelect'), stateCode=$('stateCode'), stateLabel=$('stateLabel');
+  var zip=$('zip'), zipLabel=$('zipLabel'), zipHint=$('zipHint'), transitInput=$('transit');
+  var fileInput=$('fileInput'), chooseBtn=$('chooseBtn'), removeFileBtn=$('removeFileBtn'), thumb=$('thumb'), fileName=$('fileName');
+  var saveBtn=$('saveBtn'), clearBtn=$('clearBtn');
+  var tableBody=$('tableBody'), emptyState=$('emptyState'), countSub=$('countSub');
+  var searchBox=$('searchBox'), searchDrop=$('searchDrop'), statusSeg=$('statusSeg');
+  var exportBtn=$('exportBtn');
+  var toast=$('toast');
+
+  var pendingImage=null, currentFilter='all', addAnotherFor=null, editingId=null, editKeepImg=false;
+
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function digits(s){return String(s||'').replace(/[^0-9]/g,'');}
+  function up(s){return String(s==null?'':s).trim().toUpperCase();}
+  function setSel(sel,val){var t=String(val||'').toUpperCase(),opt=null;Array.prototype.forEach.call(sel.options,function(o){if(o.value.toUpperCase()===t)opt=o;});sel.value=opt?opt.value:(sel.options.length?sel.options[0].value:'');}
+  function isCA(v){return String(v&&v.country||'').toUpperCase()==='CANADA';}
+  function uid(){return 'v'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+  function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+  function fmtDate(iso){if(!iso)return '—';var p=String(iso).split('-');if(p.length!==3)return iso;var m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];return p[2]+' '+m[(+p[1])-1]+' '+p[0];}
+  function transitOf(v){return v.transit!=null&&v.transit!==''?v.transit:(v.routing||'');}
+  function bankNumLabel(m){return m==='International Payment'?'Transit code':(m==='ACH'||m==='Wire'?'Routing number':'Routing / transit');}
+  function histOf(v){
+    var h=(v.bankHistory||[]).slice();
+    if(!h.length && v.mode!=='Bill Pay' && (v.bankName||transitOf(v)||v.account)){
+      h=[{date:v.bankDate||'',bankName:v.bankName||'',transit:transitOf(v),account:v.account||'',note:'On record'}];
+    }
+    return h;
+  }
+  function showToast(m,t){toast.textContent=m;toast.className='toast show'+(t?' '+t:'');clearTimeout(showToast._t);showToast._t=setTimeout(function(){toast.className='toast';},2600);}
+  function modePill(m){
+    if(m==='ACH')return '<span class="pill ach">ACH</span>';
+    if(m==='Wire')return '<span class="pill wire">Wire</span>';
+    if(m==='International Payment')return '<span class="pill intl">International</span>';
+    if(m==='Bill Pay')return '<span class="pill bill">Bill Pay</span>';
+    return esc(m||'<span class="att-none">—</span>');
+  }
+  function isIntl(){return modeSel.value==='International Payment';}
+  function isCanada(){return isIntl()&&countrySelect.value==='Canada';}
+
+  function applyMode(){
+    var m=modeSel.value, bill=m==='Bill Pay', intl=m==='International Payment';
+    bankSection.classList.toggle('hidden',bill);
+    billpayMsg.classList.toggle('show',bill);
+    if(bill){form.bankName.value='';transitInput.value='';form.account.value='';clearErr('transit');clearErr('account');}
+    if(intl){countryText.style.display='none';countrySelect.style.display='';if(!countrySelect.value)countrySelect.value='Canada';}
+    else{countrySelect.style.display='none';countryText.style.display='';if(!countryText.value.trim())countryText.value='United States';}
+    var tl=$('transitLabel');if(tl)tl.childNodes[0].nodeValue=intl?'Transit code ':'Routing Number ';
+    updateRegion();
+  }
+  function updateRegion(){
+    if(isCanada()){
+      stateText.style.display='none';provinceSelect.style.display='';
+      stateLabel.childNodes[0].nodeValue='Province ';
+      zipLabel.childNodes[0].nodeValue='Postal Code ';
+      zipHint.textContent='Canadian format, e.g. M5V 3L9';
+      stateCode.readOnly=true; syncProvinceCode();
+    }else{
+      provinceSelect.style.display='none';stateText.style.display='';
+      stateLabel.childNodes[0].nodeValue='State ';
+      zipLabel.childNodes[0].nodeValue='ZIP Code ';
+      zipHint.textContent='Text — leading zeros preserved';
+      stateCode.readOnly=false;
+    }
+  }
+  function syncProvinceCode(){var o=provinceSelect.selectedOptions[0];stateCode.value=o?(o.getAttribute('data-code')||''):'';}
+  modeSel.addEventListener('change',applyMode);
+  countrySelect.addEventListener('change',updateRegion);
+  provinceSelect.addEventListener('change',syncProvinceCode);
+
+  ['transit','account'].forEach(function(n){form[n].addEventListener('input',function(){var p=this.selectionStart;this.value=digits(this.value);try{this.setSelectionRange(p,p);}catch(e){}});});
+  form.childId.addEventListener('input',function(){this.value=digits(this.value);addAnotherFor=null;});
+  form.childId.addEventListener('blur',function(){var cid=this.value.trim();if(cid&&addAnotherFor!==cid&&findByChild(cid).length){openDup(cid);}});
+  zip.addEventListener('input',function(){if(isCanada()){this.value=this.value.toUpperCase().replace(/[^A-Z0-9 ]/g,'').slice(0,7);}else{this.value=digits(this.value);}});
+  stateCode.addEventListener('input',function(){this.value=this.value.toUpperCase();});
+  ['vendorName','legalName','street','city','bankName','phone'].forEach(function(n){if(form[n])form[n].addEventListener('input',function(){var p=this.selectionStart;this.value=this.value.toUpperCase();try{this.setSelectionRange(p,p);}catch(e){}});});
+  stateText.addEventListener('input',function(){var p=this.selectionStart;this.value=this.value.toUpperCase();try{this.setSelectionRange(p,p);}catch(e){}});
+  countryText.addEventListener('input',function(){this.value=this.value.toUpperCase();});
+
+  chooseBtn.addEventListener('click',function(){fileInput.click();});
+  fileInput.addEventListener('change',function(){
+    var f=fileInput.files[0];if(!f)return;
+    if(!/jpe?g$/i.test(f.name)&&f.type!=='image/jpeg'){showToast('Please choose a .jpg image','bad');fileInput.value='';return;}
+    var reader=new FileReader();
+    reader.onload=function(e){var img=new Image();
+      img.onload=function(){var maxW=1400,w=img.width,h=img.height;if(w>maxW){h=Math.round(h*maxW/w);w=maxW;}
+        var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+        pendingImage={name:f.name,dataUrl:c.toDataURL('image/jpeg',0.82)};
+        thumb.src=pendingImage.dataUrl;thumb.classList.add('show');fileName.textContent=f.name;removeFileBtn.style.display='';};
+      img.onerror=function(){showToast('Could not read that image','bad');};img.src=e.target.result;};
+    reader.readAsDataURL(f);
+  });
+  removeFileBtn.addEventListener('click',clearFile);
+  function clearFile(){pendingImage=null;fileInput.value='';thumb.src='';thumb.classList.remove('show');removeFileBtn.style.display='none';fileName.textContent='No file chosen — upload a voided check or ACH letter image.';}
+
+  function setErr(n,on){var f=form.querySelector('.field[data-name="'+n+'"]');if(f)f.classList.toggle('invalid',!!on);}
+  function clearErr(n){setErr(n,false);}
+  function validate(){
+    var ok=true;
+    function need(name,value){var bad=!String(value==null?'':value).trim();setErr(name,bad);if(bad)ok=false;}
+    need('childId',form.childId.value);
+    need('vendorName',form.vendorName.value);
+    need('mode',modeSel.value);
+    need('legalName',form.legalName.value);
+    need('street',form.street.value);
+    need('city',form.city.value);
+    need('state',isCanada()?provinceSelect.value:stateText.value);
+    need('stateCode',stateCode.value);
+    need('country',isIntl()?countrySelect.value:countryText.value);
+    need('zip',zip.value);
+    need('phone',form.phone.value);
+    var m=modeSel.value;
+    if(m&&m!=='Bill Pay'){need('bankName',form.bankName.value);need('transit',transitInput.value);need('account',form.account.value);}
+    else{clearErr('bankName');clearErr('transit');clearErr('account');}
+    return ok;
+  }
+  Array.prototype.forEach.call(form.querySelectorAll('input,select'),function(el){
+    el.addEventListener('input',function(){var fl=el.closest('.field');if(fl)fl.classList.remove('invalid');});
+    el.addEventListener('change',function(){var fl=el.closest('.field');if(fl)fl.classList.remove('invalid');});
+  });
+
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(!validate()){showToast('Please complete the highlighted fields','bad');return;}
+    var cidv=form.childId.value.trim();
+    if(addAnotherFor!==cidv && findByChild(cidv).length){ openDup(cidv); return; }
+    openPreview();
+  });
+  function doSave(){
+    var m=modeSel.value, bill=m==='Bill Pay', intl=m==='International Payment';
+    var country=intl?countrySelect.value:countryText.value.trim();
+    var canada=intl&&country==='Canada';
+    var bankName=bill?'':up(form.bankName.value), tr=bill?'':transitInput.value.trim(), ac=bill?'':form.account.value.trim();
+    var base={
+      childId:form.childId.value.trim(), vendorName:up(form.vendorName.value),
+      mode:m, legalName:up(form.legalName.value), street:up(form.street.value), city:up(form.city.value),
+      state:up(canada?provinceSelect.value:stateText.value), stateCode:up(stateCode.value),
+      country:up(country), zip:up(zip.value), phone:up(form.phone.value),
+      bankName:up(bankName), transit:tr, account:ac
+    };
+    if(editingId){
+      var i=store.data.findIndex(function(v){return v.id===editingId;});
+      if(i>-1){
+        var ex=store.data[i];
+        var hist=(ex.bankHistory||[]).slice();
+        if(!bill){
+          if(bankName!==(ex.bankName||'')||tr!==transitOf(ex)||ac!==(ex.account||'')){hist.push({date:today(),bankName:bankName,transit:tr,account:ac,note:'Admin edit'});}
+          if(!hist.length&&(bankName||tr||ac))hist=[{date:today(),bankName:bankName,transit:tr,account:ac,note:'Initial entry'}];
+        }
+        var att=(editKeepImg&&pendingImage===null)?ex.attachment:pendingImage;
+        store.data[i]=Object.assign({},base,{id:ex.id,bankDate:hist.length?hist[hist.length-1].date:'',bankHistory:hist,attachment:att,status:ex.status,locked:true,createdAt:ex.createdAt});
+      }
+      store.save();resetForm();render();closePreview();showToast('Vendor updated','ok');
+      return;
+    }
+    var hist2=[];
+    if(!bill&&(bankName||tr||ac)) hist2=[{date:today(),bankName:bankName,transit:tr,account:ac,note:'Initial entry'}];
+    var nrec=Object.assign({},base,{id:uid(),bankDate:hist2.length?hist2[0].date:'',bankHistory:hist2,attachment:pendingImage,status:'active',locked:true,createdAt:Date.now()});
+    store.data.unshift(nrec);store.save();resetForm();render();closePreview();showToast('Vendor saved & locked','ok');
+  }
+
+  // preview before save & lock
+  var previewOverlay=$('previewOverlay'),pvBody=$('pvBody');
+  function pvRow(k,v,mono){return '<div class="pv-row"><span class="k">'+esc(k)+'</span><span class="v'+(mono?' mono':'')+'">'+(v?esc(v):'<span class="att-none">—</span>')+'</span></div>';}
+  function openPreview(){
+    var m=modeSel.value, bill=m==='Bill Pay', intl=m==='International Payment';
+    var country=intl?countrySelect.value:countryText.value.trim();
+    var canada=intl&&country==='Canada';
+    var html=pvRow('Legal name',up(form.legalName.value));
+    if(bill){
+      var st=canada?provinceSelect.value:stateText.value.trim();
+      var l2=[up(form.city.value),up(stateCode.value||st)].filter(Boolean).join(', ');
+      var l3=[up(zip.value),up(country)].filter(Boolean).join('  ');
+      var addr=[up(form.street.value),l2,l3].filter(Boolean).join('\n');
+      html+='<div class="pv-row"><span class="k">Address</span><span class="v" style="white-space:pre-line">'+(esc(addr)||'—')+'</span></div>';
+    }else{
+      html+=pvRow('Bank name',up(form.bankName.value));
+      html+=pvRow(bankNumLabel(m),transitInput.value.trim(),true);
+      html+=pvRow('Account number',form.account.value.trim(),true);
+    }
+    pvBody.innerHTML=html;
+    previewOverlay.classList.add('show');
+  }
+  function closePreview(){previewOverlay.classList.remove('show');}
+  $('pvConfirm').addEventListener('click',doSave);
+  $('pvBack').addEventListener('click',closePreview);
+  previewOverlay.addEventListener('click',function(e){if(e.target===previewOverlay)closePreview();});
+
+  clearBtn.addEventListener('click',resetForm);
+  function resetForm(){
+    form.reset();clearFile();addAnotherFor=null;editingId=null;editKeepImg=false;saveBtn.textContent='Save & lock vendor';
+    countryText.value='United States';countrySelect.value='Canada';provinceSelect.value='';
+    applyMode();
+    Array.prototype.forEach.call(form.querySelectorAll('.field.invalid'),function(f){f.classList.remove('invalid');});
+  }
+
+  function deleteVendor(id){
+    var v=store.data.find(function(x){return x.id===id;});if(!v)return;
+    if(!confirm('Delete "'+v.vendorName+'" permanently? This cannot be undone.'))return;
+    store.data=store.data.filter(function(x){return x.id!==id;});store.save();render();closeDetail();showToast('Vendor deleted');
+  }
+  function deactivate(id){var v=store.data.find(function(x){return x.id===id;});if(!v)return;v.status='inactive';store.save();render();renderDetailIfOpen(id);showToast('Vendor set to inactive');}
+
+  // password reactivation
+  var pwTargetId=null,pwOverlay=$('pwOverlay'),pwInput=$('pwInput'),pwErr=$('pwErr'),pwVendorName=$('pwVendorName');
+  function askReactivate(id){var v=store.data.find(function(x){return x.id===id;});if(!v)return;pwTargetId=id;pwVendorName.textContent=v.vendorName||'this vendor';pwInput.value='';pwErr.textContent='';pwOverlay.classList.add('show');setTimeout(function(){pwInput.focus();},50);}
+  function closePw(){pwOverlay.classList.remove('show');pwTargetId=null;}
+  function confirmReactivate(){if(pwInput.value!==REACTIVATE_PW){pwErr.textContent='Incorrect password. Try again.';pwInput.select();return;}var v=store.data.find(function(x){return x.id===pwTargetId;});if(v){v.status='active';store.save();render();renderDetailIfOpen(v.id);showToast('Vendor reactivated','ok');}closePw();}
+  $('pwConfirm').addEventListener('click',confirmReactivate);
+  $('pwCancel').addEventListener('click',closePw);
+  pwInput.addEventListener('keydown',function(e){if(e.key==='Enter')confirmReactivate();});
+  pwOverlay.addEventListener('click',function(e){if(e.target===pwOverlay)closePw();});
+
+  // duplicate Child ID handling
+  var dupOverlay=$('dupOverlay'),dupMsg=$('dupMsg'),dupTargetCid=null;
+  function findByChild(cid){cid=String(cid).trim();if(!cid)return [];return store.data.filter(function(v){return String(v.childId).trim()===cid;});}
+  function prefillFromExisting(v){
+    form.childId.value=v.childId||'';form.vendorName.value=v.vendorName||'';modeSel.value=v.mode||'';
+    form.legalName.value=v.legalName||'';form.street.value=v.street||'';form.city.value=v.city||'';
+    if(v.mode==='International Payment'){setSel(countrySelect,v.country||'Canada');}else{countryText.value=v.country||'United States';}
+    applyMode();
+    if(isCanada()){setSel(provinceSelect,v.state||'');syncProvinceCode();if(v.stateCode)stateCode.value=v.stateCode;}
+    else{stateText.value=v.state||'';stateCode.value=v.stateCode||'';}
+    zip.value=v.zip||'';form.phone.value=v.phone||'';
+    form.bankName.value='';transitInput.value='';form.account.value='';clearFile();
+  }
+  function openDup(cid){
+    var list=findByChild(cid);if(!list.length)return;dupTargetCid=cid;
+    var names=list.map(function(v){return v.vendorName||'(no name)';});
+    var uniq=names.filter(function(n,i){return names.indexOf(n)===i;});
+    var act=list.filter(function(v){return v.status==='active';}).length;
+    dupMsg.textContent='Child ID '+cid+' already exists for "'+uniq.join(', ')+'" — '+list.length+' record'+(list.length>1?'s':'')+', '+act+' active.';
+    dupOverlay.classList.add('show');
+  }
+  function closeDup(){dupOverlay.classList.remove('show');dupTargetCid=null;}
+  function confirmDup(){
+    var cid=dupTargetCid;if(!cid){closeDup();return;}
+    var list=findByChild(cid);
+    var tmpl=list.slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);})[0];
+    list.forEach(function(v){if(v.status==='active')v.status='inactive';});
+    store.save();render();
+    if(tmpl)prefillFromExisting(tmpl);
+    addAnotherFor=cid;closeDup();
+    showToast('Old record set to inactive — enter the new bank details','ok');
+    setTimeout(function(){var hh=document.querySelector('.card-head h2');if(hh)hh.scrollIntoView({behavior:'smooth',block:'start'});if(!bankSection.classList.contains('hidden')){form.bankName.focus();}else{modeSel.focus();}},70);
+  }
+  $('dupConfirm').addEventListener('click',confirmDup);
+  $('dupCancel').addEventListener('click',closeDup);
+  dupOverlay.addEventListener('click',function(e){if(e.target===dupOverlay)closeDup();});
+
+  // admin edit (password-gated)
+  var editTargetId=null,editPwOverlay=$('editPwOverlay'),editPwInput=$('editPwInput'),editPwErr=$('editPwErr'),editPwVendor=$('editPwVendor');
+  function loadForEdit(v){
+    editingId=v.id;
+    form.childId.value=v.childId||'';form.vendorName.value=v.vendorName||'';modeSel.value=v.mode||'';
+    form.legalName.value=v.legalName||'';form.street.value=v.street||'';form.city.value=v.city||'';
+    if(v.mode==='International Payment'){setSel(countrySelect,v.country||'Canada');}else{countryText.value=v.country||'United States';}
+    applyMode();
+    if(isCanada()){setSel(provinceSelect,v.state||'');syncProvinceCode();if(v.stateCode)stateCode.value=v.stateCode;}
+    else{stateText.value=v.state||'';stateCode.value=v.stateCode||'';}
+    zip.value=v.zip||'';form.phone.value=v.phone||'';
+    form.bankName.value=v.bankName||'';transitInput.value=transitOf(v);form.account.value=v.account||'';
+    if(v.attachment){pendingImage=null;editKeepImg=true;thumb.src=v.attachment.dataUrl;thumb.classList.add('show');removeFileBtn.style.display='';fileName.textContent=v.attachment.name+' (current)';}
+    else{clearFile();editKeepImg=false;}
+    addAnotherFor=form.childId.value.trim();
+    saveBtn.textContent='Update & lock vendor';
+    var hh=document.querySelector('.card-head h2');if(hh)hh.scrollIntoView({behavior:'smooth',block:'start'});
+  }
+  function askEdit(id){var v=store.data.find(function(x){return x.id===id;});if(!v)return;editTargetId=id;editPwVendor.textContent=v.vendorName||'this vendor';editPwInput.value='';editPwErr.textContent='';editPwOverlay.classList.add('show');setTimeout(function(){editPwInput.focus();},50);}
+  function closeEditPw(){editPwOverlay.classList.remove('show');editTargetId=null;}
+  function confirmEdit(){if(editPwInput.value!==EDIT_PW){editPwErr.textContent='Incorrect password. Try again.';editPwInput.select();return;}var v=store.data.find(function(x){return x.id===editTargetId;});closeEditPw();closeDetail();if(v)loadForEdit(v);showToast('Editing unlocked — update and save','ok');}
+  $('editPwConfirm').addEventListener('click',confirmEdit);
+  $('editPwCancel').addEventListener('click',closeEditPw);
+  editPwInput.addEventListener('keydown',function(e){if(e.key==='Enter')confirmEdit();});
+  editPwOverlay.addEventListener('click',function(e){if(e.target===editPwOverlay)closeEditPw();});
+
+  // change bank details (dated log)
+  var bankTargetId=null,bankOverlay=$('bankOverlay'),bkVendor=$('bkVendor'),bkDate=$('bkDate'),bkBank=$('bkBank'),bkTransit=$('bkTransit'),bkAccount=$('bkAccount'),bkNote=$('bkNote'),bkErr=$('bkErr');
+  bkTransit.addEventListener('input',function(){this.value=digits(this.value);});
+  bkAccount.addEventListener('input',function(){this.value=digits(this.value);});
+  function openBank(id){
+    var v=store.data.find(function(x){return x.id===id;});if(!v)return;
+    if(v.mode==='Bill Pay'){showToast('Bill Pay vendors have no bank details','bad');return;}
+    bankTargetId=id;bkVendor.textContent=v.vendorName||'vendor';
+    $('bkTransitLabel').textContent=bankNumLabel(v.mode);
+    bkDate.value=today();bkBank.value=v.bankName||'';bkTransit.value=transitOf(v);bkAccount.value=v.account||'';bkNote.value='';bkErr.textContent='';
+    bankOverlay.classList.add('show');setTimeout(function(){bkBank.focus();},50);
+  }
+  function closeBank(){bankOverlay.classList.remove('show');bankTargetId=null;}
+  function saveBank(){
+    var v=store.data.find(function(x){return x.id===bankTargetId;});if(!v)return;
+    if(!bkDate.value){bkErr.textContent='Pick the effective date.';return;}
+    if(!bkBank.value.trim()){bkErr.textContent='Bank name is required.';return;}
+    if(!bkTransit.value.trim()||!bkAccount.value.trim()){bkErr.textContent='The bank number and account number are required.';return;}
+    v.bankHistory=v.bankHistory||histOf(v);
+    v.bankHistory.push({date:bkDate.value,bankName:up(bkBank.value),transit:bkTransit.value.trim(),account:bkAccount.value.trim(),note:up(bkNote.value)});
+    v.bankName=up(bkBank.value);v.transit=bkTransit.value.trim();v.account=bkAccount.value.trim();v.bankDate=bkDate.value;
+    store.save();render();renderDetailIfOpen(v.id);closeBank();showToast('Bank details updated','ok');
+  }
+  $('bkSave').addEventListener('click',saveBank);
+  $('bkCancel').addEventListener('click',closeBank);
+  bankOverlay.addEventListener('click',function(e){if(e.target===bankOverlay)closeBank();});
+
+  // image viewer
+  var imgOverlay=$('imgOverlay'),imgViewer=$('imgViewer'),imgName=$('imgName');
+  function viewImage(id){var v=store.data.find(function(x){return x.id===id;});if(!v||!v.attachment)return;imgViewer.src=v.attachment.dataUrl;imgName.textContent=v.attachment.name||'Attachment';imgOverlay.classList.add('show');}
+  $('imgClose').addEventListener('click',function(){imgOverlay.classList.remove('show');});
+  imgOverlay.addEventListener('click',function(e){if(e.target===imgOverlay)imgOverlay.classList.remove('show');});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'){imgOverlay.classList.remove('show');closePw();closeBank();closeDup();closePreview();closeEditPw();closeDetail();}});
+
+  // details modal
+  var detailOverlay=$('detailOverlay'),dtName=$('dtName'),dtSub=$('dtSub'),dtGrid=$('dtGrid'),dtFoot=$('dtFoot'),openDetailId=null;
+  function dtField(k,val,opts){opts=opts||{};var cls='dt-field'+(opts.full?' full':'');var vcls='val'+(opts.mono?' mono':'');return '<div class="'+cls+'"><div class="k">'+esc(k)+'</div><div class="'+vcls+'">'+(val?esc(val):'<span class="att-none">—</span>')+'</div></div>';}
+  function openDetails(id){var v=store.data.find(function(x){return x.id===id;});if(!v)return;openDetailId=id;renderDetail(v);detailOverlay.classList.add('show');}
+  function renderDetail(v){
+    dtName.textContent=v.vendorName||'Vendor';
+    var st=v.status==='active'?'<span class="status active"><span class="dot"></span>Active</span>':'<span class="status inactive"><span class="dot"></span>Inactive</span>';
+    dtSub.innerHTML='Child ID '+esc(v.childId||'—')+' &nbsp;•&nbsp; '+modePill(v.mode)+' &nbsp;•&nbsp; '+st;
+    var bill=v.mode==='Bill Pay';
+    var html='';
+    html+=dtField('Mode of payment',v.mode);
+    html+=dtField('Phone',v.phone);
+    html+=dtField('Business / legal name',v.legalName,{full:true});
+    html+=dtField('Street address',v.street,{full:true});
+    html+=dtField('City',v.city);
+    html+=dtField(isCA(v)?'Province':'State',v.state);
+    html+=dtField(isCA(v)?'Province code':'State code',v.stateCode);
+    html+=dtField(isCA(v)?'Postal code':'ZIP code',v.zip,{mono:true});
+    html+=dtField('Country',v.country);
+    if(!bill){
+      var h=histOf(v).slice().reverse();
+      var rows=h.map(function(e,idx){return '<tr><td class="d">'+fmtDate(e.date)+'</td><td>'+(esc(e.bankName)||'—')+'</td><td class="d">'+(esc(e.transit)||'—')+'</td><td class="d">'+(esc(e.account)||'—')+'</td><td>'+(esc(e.note)||'')+(idx===0?'<span class="cur">CURRENT</span>':'')+'</td></tr>';}).join('');
+      if(!rows)rows='<tr><td colspan="5" class="att-none">No bank details recorded.</td></tr>';
+      html+='<div class="dt-field full"><div class="k">Current bank</div><div class="val">'+(esc(v.bankName)||'<span class="att-none">—</span>')+'</div></div>';
+      html+='<div class="dt-field"><div class="k">'+bankNumLabel(v.mode)+'</div><div class="val mono">'+(esc(transitOf(v))||'<span class="att-none">—</span>')+'</div></div>';
+      html+='<div class="dt-field"><div class="k">Account number</div><div class="val mono">'+(esc(v.account)||'<span class="att-none">—</span>')+'</div></div>';
+      html+='<div class="dt-field full"><div class="k">Bank change history</div><div class="val"><table class="hist"><thead><tr><th>Date</th><th>Bank</th><th>'+bankNumLabel(v.mode)+'</th><th>Account</th><th>Note</th></tr></thead><tbody>'+rows+'</tbody></table></div></div>';
+    }else{
+      html+='<div class="dt-field full"><div class="k">Banking</div><div class="val"><span class="att-none">Not collected for Bill Pay</span></div></div>';
+    }
+    var related=store.data.filter(function(x){return String(x.childId).trim()===String(v.childId).trim();});
+    if(related.length){
+      var rrows=related.slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).map(function(r){
+        var rs=r.status==='active'?'<span class="status active"><span class="dot"></span>Active</span>':'<span class="status inactive"><span class="dot"></span>Inactive</span>';
+        var rbank=r.mode==='Bill Pay'?'<span class="att-none">n/a</span>':((esc(r.bankName)||'—')+' · '+(esc(transitOf(r))||'—')+' · '+(esc(r.account)||'—'));
+        var me=r.id===v.id?'<span class="cur">VIEWING</span>':'';
+        return '<tr><td>'+rs+me+'</td><td>'+modePill(r.mode)+'</td><td class="d">'+rbank+'</td><td class="d">'+fmtDate(r.bankDate||'')+'</td></tr>';
+      }).join('');
+      html+='<div class="dt-field full"><div class="k">Records for this Child ID (active &amp; inactive)</div><div class="val"><table class="hist"><thead><tr><th>Status</th><th>Mode</th><th>Bank · No. · Account</th><th>Bank date</th></tr></thead><tbody>'+rrows+'</tbody></table></div></div>';
+    }
+    if(v.attachment){html+='<div class="dt-field full"><div class="k">Attachment</div><div class="val"><img class="dt-thumb" src="'+v.attachment.dataUrl+'" data-bigimg="'+v.id+'" alt="attachment"></div></div>';}
+    dtGrid.innerHTML=html;
+    var act=v.status==='active'?'<button class="btn btn-ghost" data-dtdeact="'+v.id+'">Set inactive</button>':'<button class="btn btn-ghost" data-dtreact="'+v.id+'">Reactivate</button>';
+    var bankBtn=bill?'':'<button class="btn btn-ghost" data-dtbank="'+v.id+'">Change bank</button>';
+    dtFoot.innerHTML='<button class="btn btn-ghost" data-dtdel="'+v.id+'">Delete</button><button class="btn btn-ghost" data-dtedit="'+v.id+'">Edit (admin)</button>'+bankBtn+act+'<button class="btn btn-ghost" data-dtprint="'+v.id+'">Print / PDF</button><button class="btn btn-primary" id="dtCloseBtn">Close</button>';
+  }
+  function renderDetailIfOpen(id){if(detailOverlay.classList.contains('show')&&openDetailId===id){var v=store.data.find(function(x){return x.id===id;});if(v)renderDetail(v);else closeDetail();}}
+  function closeDetail(){detailOverlay.classList.remove('show');openDetailId=null;}
+  $('dtClose').addEventListener('click',closeDetail);
+  detailOverlay.addEventListener('click',function(e){if(e.target===detailOverlay)closeDetail();});
+  dtFoot.addEventListener('click',function(e){var t=e.target;if(t.id==='dtCloseBtn')closeDetail();else if(t.dataset.dtbank)openBank(t.dataset.dtbank);else if(t.dataset.dtedit)askEdit(t.dataset.dtedit);else if(t.dataset.dtprint)printVendor(t.dataset.dtprint);else if(t.dataset.dtdeact)deactivate(t.dataset.dtdeact);else if(t.dataset.dtreact)askReactivate(t.dataset.dtreact);else if(t.dataset.dtdel)deleteVendor(t.dataset.dtdel);});
+  dtGrid.addEventListener('click',function(e){if(e.target.dataset.bigimg)viewImage(e.target.dataset.bigimg);});
+
+  // print / PDF for a single vendor
+  var printArea=$('printArea');
+  function printVendor(id){
+    var v=store.data.find(function(x){return x.id===id;});if(!v)return;
+    var bill=v.mode==='Bill Pay';
+    var related=store.data.filter(function(x){return String(x.childId).trim()===String(v.childId).trim();});
+    function row(k,val){return '<div><span class="k">'+esc(k)+'</span><div>'+(val?esc(val):'—')+'</div></div>';}
+    var g='';
+    g+=row('Child ID',v.childId);g+=row('Vendor name',v.vendorName);g+=row('Mode of payment',v.mode);g+=row('Status',v.status==='active'?'Active':'Inactive');
+    g+=row('Business / legal name',v.legalName);g+=row('Phone',v.phone);
+    g+=row('Street address',v.street);g+=row('City',v.city);
+    g+=row(isCA(v)?'Province':'State',v.state);g+=row(isCA(v)?'Province code':'State code',v.stateCode);
+    g+=row(isCA(v)?'Postal code':'ZIP code',v.zip);g+=row('Country',v.country);
+    if(!bill){g+=row('Bank name',v.bankName);g+=row(bankNumLabel(v.mode),transitOf(v));g+=row('Account number',v.account);}
+    var histRows=histOf(v).slice().reverse().map(function(e,i){return '<tr><td>'+fmtDate(e.date)+'</td><td>'+(esc(e.bankName)||'—')+'</td><td>'+(esc(e.transit)||'—')+'</td><td>'+(esc(e.account)||'—')+'</td><td>'+(esc(e.note)||'')+(i===0?' (current)':'')+'</td></tr>';}).join('');
+    var relRows=related.slice().sort(function(a,b){return (b.createdAt||0)-(a.createdAt||0);}).map(function(r){return '<tr><td>'+(r.status==='active'?'Active':'Inactive')+(r.id===v.id?' (viewing)':'')+'</td><td>'+esc(r.mode||'')+'</td><td>'+(r.mode==='Bill Pay'?'n/a':((esc(r.bankName)||'—')+' / '+(esc(transitOf(r))||'—')+' / '+(esc(r.account)||'—')))+'</td><td>'+fmtDate(r.bankDate||'')+'</td></tr>';}).join('');
+    var html='<h2>GAP Vendor Bank account information</h2><div class="pr-sub">Prepared by MSP &nbsp;·&nbsp; Printed '+fmtDate(today())+'</div><div class="pr-grid">'+g+'</div>';
+    if(!bill)html+='<h3>Bank change history</h3><table><thead><tr><th>Date</th><th>Bank</th><th>'+bankNumLabel(v.mode)+'</th><th>Account</th><th>Note</th></tr></thead><tbody>'+(histRows||'<tr><td colspan="5">—</td></tr>')+'</tbody></table>';
+    html+='<h3>Records for this Child ID (active &amp; inactive)</h3><table><thead><tr><th>Status</th><th>Mode</th><th>Bank / No. / Account</th><th>Bank date</th></tr></thead><tbody>'+relRows+'</tbody></table>';
+    html+='<div class="pr-foot"><span>Prepared by MSP</span><span>Controlled by Prasad</span></div>';
+    printArea.innerHTML=html;
+    window.print();
+  }
+
+  // search dropdown
+  function showSearchDrop(){
+    var q=searchBox.value.trim().toLowerCase();
+    if(!q){searchDrop.classList.remove('show');return;}
+    var matches=store.data.filter(function(v){return (String(v.vendorName||'')+' '+String(v.childId||'')).toLowerCase().indexOf(q)>=0;}).slice(0,8);
+    if(!matches.length){searchDrop.innerHTML='<div class="sd-empty">No matching vendor</div>';searchDrop.classList.add('show');return;}
+    searchDrop.innerHTML=matches.map(function(v){
+      var st=v.status==='active'?'Active':'Inactive';
+      return '<div class="sd-item" data-open="'+v.id+'"><div><div class="nm">'+esc(v.vendorName||'(no name)')+'</div><div class="v-sub">Child ID '+esc(v.childId||'—')+'</div></div><div class="meta">'+esc(v.mode||'')+'<br>'+st+'</div></div>';
+    }).join('');
+    searchDrop.classList.add('show');
+  }
+  function hideSearchDrop(){searchDrop.classList.remove('show');}
+  searchBox.addEventListener('input',function(){render();showSearchDrop();});
+  searchBox.addEventListener('focus',showSearchDrop);
+  searchDrop.addEventListener('click',function(e){var it=e.target.closest('.sd-item');if(it&&it.dataset.open){openDetails(it.dataset.open);hideSearchDrop();}});
+  document.addEventListener('click',function(e){if(!e.target.closest('.search'))hideSearchDrop();});
+
+  statusSeg.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;currentFilter=b.getAttribute('data-f');Array.prototype.forEach.call(statusSeg.children,function(x){x.classList.toggle('on',x===b);});render();});
+
+  function maskAcct(s){if(!s)return '';return s.length<=4?s:'•••• '+s.slice(-4);}
+  function render(){
+    var q=searchBox.value.trim().toLowerCase();
+    var rows=store.data.filter(function(v){
+      if(currentFilter==='active'&&v.status!=='active')return false;
+      if(currentFilter==='inactive'&&v.status!=='inactive')return false;
+      if(q){var hay=(v.vendorName+' '+v.childId+' '+v.legalName).toLowerCase();if(hay.indexOf(q)<0)return false;}
+      return true;
+    });
+    var total=store.data.length,active=store.data.filter(function(v){return v.status==='active';}).length;
+    countSub.textContent=total?(total+' vendor'+(total>1?'s':'')+' • '+active+' active • '+(total-active)+' inactive'):'No vendors yet';
+    tableBody.innerHTML='';
+    if(!rows.length){emptyState.style.display='block';return;}
+    emptyState.style.display='none';
+    rows.forEach(function(v){
+      var loc=[v.city,(v.stateCode||v.state)].filter(Boolean).join(', ');if(v.zip)loc=loc?loc+' '+v.zip:v.zip;
+      var bill=v.mode==='Bill Pay';
+      var bank=bill?'<span class="att-none">— n/a —</span>':(esc(v.bankName)||'<span class="att-none">—</span>');
+      var ra;
+      if(bill){ra='<span class="att-none">— n/a —</span>';}
+      else{var t=transitOf(v);ra='<div class="mono-cell">'+(t?esc(t):'<span class="att-none">—</span>')+'</div><div class="mono-cell v-sub">'+(v.account?esc(maskAcct(v.account)):'')+'</div>';}
+      var att=v.attachment?'<a class="att-link" data-view="'+v.id+'">View .jpg</a>':'<span class="att-none">None</span>';
+      var statusHtml=v.status==='active'?'<span class="status active"><span class="dot"></span>Active</span>':'<span class="status inactive"><span class="dot"></span>Inactive</span>';
+      var actBtn=v.status==='active'?'<button class="row-btn deact" data-deact="'+v.id+'">Set inactive</button>':'<button class="row-btn react" data-react="'+v.id+'">Reactivate</button>';
+      var tr=document.createElement('tr');if(v.status!=='active')tr.className='inactive';
+      tr.innerHTML='<td><div class="v-name">'+esc(v.vendorName)+'</div><div class="v-sub">'+esc(v.childId)+'</div></td>'+
+        '<td>'+modePill(v.mode)+'</td><td>'+esc(v.legalName)+'</td>'+
+        '<td>'+(esc(loc)||'<span class="att-none">—</span>')+'<div class="v-sub">'+esc(v.country||'')+'</div></td>'+
+        '<td>'+bank+'</td><td>'+ra+'</td><td>'+att+'</td><td>'+statusHtml+'</td>'+
+        '<td class="actions-cell"><button class="row-btn" data-open="'+v.id+'">View</button>'+actBtn+'<button class="row-btn del" data-del="'+v.id+'">Delete</button></td>';
+      tableBody.appendChild(tr);
+    });
+  }
+  tableBody.addEventListener('click',function(e){var t=e.target;
+    if(t.dataset.del)deleteVendor(t.dataset.del);
+    else if(t.dataset.deact)deactivate(t.dataset.deact);
+    else if(t.dataset.react)askReactivate(t.dataset.react);
+    else if(t.dataset.bank)openBank(t.dataset.bank);
+    else if(t.dataset.view)viewImage(t.dataset.view);
+    else if(t.dataset.open)openDetails(t.dataset.open);
+  });
+
+  exportBtn.addEventListener('click',function(){
+    if(!store.data.length){showToast('Nothing to export','bad');return;}
+    var cols=['Child ID','Vendor Name','Mode of Payment','Business/Legal Name','Street Address','City','State/Province','State/Province Code','Country','ZIP/Postal Code','Phone Number','Bank Name','Routing/Transit','Account No','Bank Change Date','Has Attachment','Status'];
+    function txt(s){return '"'+String(s==null?'':s).replace(/"/g,'""')+'"';}
+    function num(s){return s?'="'+String(s).replace(/"/g,'')+'"':'""';}
+    var lines=[cols.map(txt).join(',')];
+    store.data.forEach(function(v){lines.push([txt(v.childId),txt(v.vendorName),txt(v.mode),txt(v.legalName),txt(v.street),txt(v.city),txt(v.state),txt(v.stateCode),txt(v.country),num(v.zip),txt(v.phone),txt(v.bankName),num(transitOf(v)),num(v.account),txt(v.bankDate||''),txt(v.attachment?'Yes':'No'),txt(v.status)].join(','));});
+    dl(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8;'}),'vendor-register-'+new Date().toISOString().slice(0,10)+'.csv');
+    showToast('CSV exported','ok');
+  });
+  function dl(blob,fname){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();a.remove();}
+
+  // ensure every field (except attachment) shows a Required marker
+  Array.prototype.forEach.call(document.querySelectorAll('#vendorForm .field'),function(f){
+    if(!f.querySelector('.err')){var s=document.createElement('span');s.className='err';s.textContent='Required';f.appendChild(s);}
+    var lab=f.querySelector('label');if(lab&&!lab.querySelector('.req')){var r=document.createElement('span');r.className='req';r.textContent='*';lab.insertBefore(r,lab.querySelector('.hint')||null);}
+  });
+
+  applyMode();render();
+})();
+</script>
+</body>
+</html>
